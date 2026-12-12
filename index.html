@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css" /><link rel="stylesheet" href="learning.css" />
 </head>
 <body>
 <header class="site-header"><div class="container bar">
@@ -18,9 +18,9 @@
 <a href="#syllabus" class="nav-link" data-nav="syllabus">Resources</a>
 <a href="#quizzes" class="nav-link" data-nav="quizzes">Quizzes</a>
 <a href="#discussions" class="nav-link" data-nav="discussions">Discussions</a>
-<a href="#contact" class="nav-link" data-nav="contact">Contact</a>
+<a href="#dashboard" class="nav-link" data-nav="dashboard">Dashboard</a>
 </div></nav>
-<details id="themes"><summary aria-label="Choose theme" title="Choose theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c4 0-1-6 4-6h2c5 0 4-12-6-12Z"/><path stroke-width="3" d="M7 12v.1M10 8v.1M15 8v.1M18 11v.1"/></svg></summary><div><button data-mode="light">Mint</button><button data-mode="paper">Warm paper</button><button data-mode="dark">Midnight</button></div></details>
+<details id="themes"><summary aria-label="Choose theme" title="Choose theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c4 0-1-6 4-6h2c5 0 4-12-6-12Z"/><path stroke-width="3" d="M7 12v.1M10 8v.1M15 8v.1M18 11v.1"/></svg></summary><div><button data-mode="indigo">Indigo</button><button data-mode="light">Mint</button><button data-mode="paper">Warm paper</button><button data-mode="dark">Midnight</button></div></details>
 <div id="authBar"></div></div></header>
 <main id="appMain">
 <section id="view-home" class="view active"><div class="container">
@@ -30,7 +30,7 @@
 <h1>What are you<br>studying <em>today?</em></h1>
 <form id="search" role="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Search resources, quizzes and posts" placeholder="Search subjects, quizzes, papers…" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 <div id="results" hidden></div></form>
-<div class="popular">Popular <button>Data Structures</button><button>Python</button><button>PYQs</button></div>
+<div class="popular">Popular <button>Calculus</button><button>Python</button><button>Vectors</button></div>
 </div>
 <svg class="art" viewBox="0 0 500 380" aria-hidden="true">
 <defs>
@@ -74,14 +74,21 @@
 </g></svg>
 
 </div>
+<h2 class="heading">First-year learning</h2>
+<div class="tracks">
+<a href="#semester1"><span>01</span><div><strong>Semester 1</strong>Linear Algebra · Programming in C</div></a>
+<a href="#semester2"><span>02</span><div><strong>Semester 2</strong>Calculus · Python for Engineers</div></a>
+<a href="#dashboard"><span>✓</span><div><strong>My dashboard</strong>Progress · Bookmarks · Scores</div></a>
+</div>
 <h2 class="heading">Quick access</h2>
 <div class="links">
 <a data-nav="syllabus" href="#syllabus"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15"/></svg><h3>Study resources</h3><p>Browse syllabi, e-books and previous years’ papers by year.</p></a>
 <a data-nav="quizzes" href="#quizzes"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><h3>Practice quizzes</h3><p>Test your Java and Python skills across three levels.</p></a>
 <a data-nav="discussions" href="#discussions"><svg viewBox="0 0 24 24"><path d="M17 12q0 2-2 2H8l-5 4V6q0-2 2-2h10q2 0 2 2zM10 17q0 1 2 1h5l4 3V10q0-2-1-2M7 9h6"/></svg><h3>Discussions</h3><p>Get study advice and placement tips from fellow students.</p></a></div>
-<h2 class="heading">Browse by year</h2><div class="links years"></div>
+<h2 class="heading">More years</h2><div class="links years"></div>
 </div></section>
 
+    <section id="view-learn" class="view"></section>
     <section id="view-syllabus" class="view">
       <div class="page-banner">
         <div class="container">
@@ -90,7 +97,7 @@
       </div>
 
       <div class="container page-content">
-        <div class="year-cards" id="yearCardsContainer"></div>
+        <div class="learnnav"><a href="#semester1">First year · Semester 1</a><a href="#semester2">First year · Semester 2</a></div><div class="year-cards" id="yearCardsContainer"></div>
 
         <div id="yearDetailPanel" class="year-detail-panel hidden">
           <div class="year-detail-header">
@@ -277,7 +284,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>Smart Study Hub &bull; VIT Pune</span>
-      <span class="footer-accent">Contact: support@study-zone.edu &bull; Built for Students</span>
+      <span class="footer-accent"><a href="#contact" data-nav="contact">Contact →</a></span>
     </div>
   </footer>
 
@@ -338,6 +345,6 @@
   <div class="toast hidden" id="toast"></div>
 
   <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="lessons.js"></script><script src="learn.js"></script><script src="app.js"></script>
 </body>
 </html>

@@ -50,6 +50,7 @@
   }
 
   function renderAuthBar() {
+    learning.refresh();
     const bar = $("#authBar");
     const user = getCurrentUser();
     if (user) {
@@ -96,13 +97,17 @@
     $("#authModal").classList.add("hidden");
   }
 
+  const learning = createLearning({user:getCurrentUser,escape:escapeHtml,toast:showToast});
+  const learningRoute = name => ["semester1","semester2","dashboard"].includes(name) || lessons.some(l=>name==="learn/"+l.id);
   // Navigation
   function navigateTo(viewName, push=true) {
     if (push && location.hash !== "#"+viewName) history.pushState(null,"","#"+viewName);
     $("#mobileMenuBtn").setAttribute("aria-expanded","false");
     $$(".nav-link").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===viewName?"page":"false"));
     currentView = viewName;
-    $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
+    const section = learningRoute(viewName) ? "learn" : viewName;
+    if(section==="learn") learning.open(viewName);
+    $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${section}`));
     $$(".nav-link").forEach((a) => a.classList.toggle("active", a.dataset.nav === viewName));
     $("#navLinks").classList.remove("open");
     window.scrollTo(0,0);
@@ -350,7 +355,7 @@
       document.documentElement.dataset.theme = name;
       $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === name));
     }
-    try { applyTheme(localStorage.getItem("studyTheme") || "light"); } catch { applyTheme("light"); }
+    try { applyTheme(localStorage.getItem("studyTheme") || "indigo"); } catch { applyTheme("indigo"); }
     $$("[data-mode]").forEach(b => b.onclick = () => {
       applyTheme(b.dataset.mode);
       $("#themes").open = false;
@@ -366,6 +371,7 @@
         const source = [name,label,tags].join(" ").toLowerCase();
         if (words.every(word => source.includes(word))) entries.push({name,label,run});
       }
+      lessons.forEach(l=>add(l.title, "Semester "+l.sem+" · "+l.subject, l.unit+" "+l.note+" video lecture",()=>navigateTo("learn/"+l.id)));
       for (const [key,quiz] of Object.entries(DATA.quizzes)) {
         add(quiz.name+" quiz","Practice quizzes","programming",()=>{
           navigateTo("quizzes");
@@ -430,7 +436,7 @@
     });
     function restorePage(){
       const key=location.hash.slice(1);
-      navigateTo($$(".view").some(v=>v.id==="view-"+key)?key:"home",false);
+      navigateTo(learningRoute(key)||($$(".view").some(v=>v.id==="view-"+key)&&key!=="learn")?key:"home",false);
     }
     window.addEventListener("hashchange",restorePage);
     restorePage();
