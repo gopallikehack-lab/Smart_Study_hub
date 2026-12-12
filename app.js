@@ -49,6 +49,176 @@
     }
   }
 
+  // Capture is opt-in. Keep the saved portrait on this browser only.
+  function portraitKey(user) {
+    return "studyzone_portrait_v1:" + user.email;
+  }
+
+  function portrait(user) {
+    try {
+      const value = localStorage.getItem(portraitKey(user));
+      return value?.startsWith("data:image/jpeg;base64,") ? value : "";
+    } catch { return ""; }
+  }
+
+  function paintPortrait(node, user, photo) {
+    node.replaceChildren();
+    if (photo) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = photo;
+      node.append(img);
+    } else {
+      const names = user.username.trim().split(/\s+/u);
+      node.textContent = [names[0], ...(names.length > 1 ? names.slice(-1) : [])]
+        .map(n => Array.from(n)[0]).join("").toUpperCase();
+    }
+  }
+
+  function editPortrait(user) {
+    const dialog = $("#portraitDialog");
+    const video = $("#portraitVideo");
+    const preview = $("#portraitPreview");
+    const message = $("#portraitMessage");
+    const capture = $("#snapPortrait");
+    const start = $("#startPortrait");
+    const save = $("#savePortrait");
+    const remove = $("#removePortrait");
+    const original = portrait(user);
+    const registered = getUsers().some(u=>u.email===user.email);
+    let stream, pending = "", version = 0;
+
+    function stop() {
+      version++;
+      video.onloadeddata = null;
+      stream?.getTracks().forEach(track => track.stop());
+      stream = null;
+      video.srcObject = null;
+    }
+    function show(stage, text) {
+      const live = stage === "live";
+      video.hidden = !live;
+      preview.hidden = live;
+      start.hidden = live || stage === "waiting";
+      start.textContent = pending ? "Retake" : original ? "Change photo" : "Open camera";
+      capture.hidden = !live;
+      save.hidden = !pending || start.hidden;
+      remove.hidden = !original || start.hidden || !!pending;
+      message.textContent = text;
+      if (!live) paintPortrait(preview, user, pending || original);
+    }
+    function close() {
+      stop();
+      pending = "";
+      preview.replaceChildren();
+      dialog.close();
+      document.removeEventListener("visibilitychange", pause);
+      window.removeEventListener("pagehide", close);
+      window.removeEventListener("storage", accountChanged);
+    }
+    function accountChanged(event) {
+      if (!event.key || event.key === STORAGE_CURRENT_USER) close();
+    }
+    function pause() {
+      if (document.hidden && (stream || (start.hidden && save.hidden))) {
+        stop();
+        show("idle", "Camera paused. Open it again when you’re ready.");
+      }
+    }
+    function commit(photo) {
+      if (getCurrentUser()?.email !== user.email) return close();
+      try {
+        if (photo) localStorage.setItem(portraitKey(user), photo);
+        else localStorage.removeItem(portraitKey(user));
+      } catch {
+        message.textContent = "Couldn’t update your photo. Check browser storage and retry.";
+        return;
+      }
+      paintPortrait($("#profileAvatar"), user, photo);
+      close();
+      showToast(photo ? "Profile photo saved." : "Profile photo removed.");
+    }
+    $("#portraitName").textContent = user.username;
+    $("#portraitPrivacy").textContent = registered
+      ? "Saved only in this browser. Avoid saving a photo on a shared device."
+      : "This demo photo stays in this browser until you log out.";
+    dialog.oncancel = event => { event.preventDefault(); close(); };
+    $("#cancelPortrait").onclick = close;
+    save.onclick = () => { if (pending) commit(pending); };
+    remove.onclick = () => {
+      if (!pending) {
+        pending = "";
+        show("idle","Remove the saved photo from this browser?");
+        remove.hidden = start.hidden = true;
+        save.hidden = false;
+        save.textContent = "Remove photo";
+        save.onclick = () => commit("");
+      }
+    };
+    save.textContent = "Save photo";
+    start.onclick = async () => {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        show("idle", "Open the site over HTTPS in a browser with camera support.");
+        return;
+      }
+      stop();
+      const request = version;
+      show("waiting", "Allow camera access in your browser to see a live preview.");
+      try {
+        const feed = await navigator.mediaDevices.getUserMedia({
+          audio:false, video:{facingMode:{ideal:"user"},width:{ideal:720},height:{ideal:720}}
+        });
+        if (version !== request || !dialog.open) {
+          feed.getTracks().forEach(track => track.stop());
+          return;
+        }
+        stream = feed;
+        capture.disabled = true;
+        video.onloadeddata = () => { capture.disabled = false; };
+        feed.getVideoTracks()[0].onended = () => {
+          if (stream !== feed) return;
+          stop();
+          show("idle", "Camera disconnected. Try opening it again.");
+        };
+        video.srcObject = feed;
+        show("live", "Center your face in the circle, then take your photo.");
+        await video.play();
+        if (request === version && video.readyState >= 2) capture.disabled = false;
+      } catch (error) {
+        if (request !== version) return;
+        stop();
+        show("idle", error.name === "NotAllowedError"
+          ? "Camera access was denied. Allow camera access in your site settings to try again."
+          : "Camera unavailable. Check the camera or close other apps using it and retry.");
+      }
+    };
+    capture.onclick = () => {
+      if (!stream || !video.videoWidth || !video.videoHeight) return;
+      const size = Math.min(video.videoWidth, video.videoHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 320;
+      try {
+        const ctx = canvas.getContext("2d");
+        ctx.translate(320,0);
+        ctx.scale(-1,1);
+        ctx.drawImage(video,(video.videoWidth-size)/2,(video.videoHeight-size)/2,size,size,0,0,320,320);
+        pending = canvas.toDataURL("image/jpeg",0.86);
+        stop();
+        show("review","Save this photo or retake it.");
+        save.focus();
+      } catch {
+        stop();
+        show("idle","Couldn’t take a photo. Please try again.");
+      }
+    };
+    document.addEventListener("visibilitychange",pause);
+    window.addEventListener("pagehide",close);
+    window.addEventListener("storage",accountChanged);
+    show("idle","Use the front camera to take a profile photo.");
+    dialog.showModal();
+  }
+
+
   function renderAuthBar() {
     learning.refresh();
     const bar = $("#authBar");
@@ -56,11 +226,20 @@
     if (user) {
       bar.innerHTML = `
         <div class="user-chip">
-          <span>Hi, ${escapeHtml(user.username)}</span>
+          <button type="button" id="profileTrigger" class="profile-trigger" aria-haspopup="dialog" aria-controls="portraitDialog" title="Edit profile photo">
+            <span class="avatar-frame" aria-hidden="true"><span id="profileAvatar" class="portrait"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </span>
+            <span class="profile-name" dir="auto">${escapeHtml(user.username)}</span>
+          </button>
           <button type="button" class="top-link top-link-accent" id="logoutBtn">Logout</button>
         </div>
       `;
+      paintPortrait($("#profileAvatar"), user, portrait(user));
+      $("#profileTrigger").setAttribute("aria-label", user.username + " · Edit profile photo");
+      $("#profileTrigger").onclick = () => editPortrait(user);
       $("#logoutBtn").addEventListener("click", () => {
+        if (!getUsers().some(u => u.email === user.email)) localStorage.removeItem(portraitKey(user));
         localStorage.removeItem(STORAGE_CURRENT_USER);
         renderAuthBar();
         showToast("Logged out successfully.");
@@ -483,7 +662,12 @@
         showToast(`Welcome to Smart Study Hub, ${username}!`);
       } else {
         const match = users.find((u) => u.email === email && u.password === password);
-        if (!match && email !== "vedikapatil@gmail.com") {
+        if (!match && users.some(u => u.email === email)) {
+          errEl.textContent = "Incorrect password for this local profile.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (!match) {
           // Allow seamless local sign-in for demo testing or registered users
           const fallbackName = email.split("@")[0];
           localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify({ username: fallbackName, email }));
@@ -492,7 +676,7 @@
           showToast(`Signed in as ${fallbackName}.`);
           return;
         }
-        const userObj = match || { username: "VedikaPatil10", email };
+        const userObj = match;
         localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify({ username: userObj.username, email: userObj.email }));
         renderAuthBar();
         closeAuthModal();

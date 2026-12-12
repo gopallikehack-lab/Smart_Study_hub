@@ -342,6 +342,21 @@
     </div>
   </div>
 
+  <dialog id="portraitDialog" aria-labelledby="portraitTitle" aria-describedby="portraitPrivacy">
+    <h2 id="portraitTitle">Profile photo</h2>
+    <p id="portraitName" dir="auto"></p>
+    <div class="portrait" id="portraitPreview" aria-hidden="true"></div>
+    <video hidden id="portraitVideo" aria-label="Live camera preview" autoplay muted playsinline></video>
+    <p id="portraitMessage" role="status"></p>
+    <div class="photo-actions">
+      <button type="button" class="btn btn-primary" id="startPortrait">Open camera</button>
+      <button type="button" class="btn btn-primary" id="snapPortrait" hidden>Take photo</button>
+      <button type="button" class="btn btn-primary" id="savePortrait" hidden>Save photo</button>
+    </div>
+    <button type="button" id="removePortrait" hidden>Remove photo</button>
+    <button type="button" id="cancelPortrait">Cancel</button>
+    <small id="portraitPrivacy"></small>
+  </dialog>
   <div class="toast hidden" id="toast"></div>
 
   <script src="data.js"></script>
