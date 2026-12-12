@@ -97,12 +97,15 @@
   }
 
   // Navigation
-  function navigateTo(viewName) {
+  function navigateTo(viewName, push=true) {
+    if (push && location.hash !== "#"+viewName) history.pushState(null,"","#"+viewName);
+    $("#mobileMenuBtn").setAttribute("aria-expanded","false");
+    $$(".nav-link").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===viewName?"page":"false"));
     currentView = viewName;
     $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${viewName}`));
     $$(".nav-link").forEach((a) => a.classList.toggle("active", a.dataset.nav === viewName));
     $("#navLinks").classList.remove("open");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0,0);
   }
 
   // Syllabus Renderer
@@ -168,7 +171,7 @@
       });
     });
 
-    $("#yearDetailPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("#yearDetailPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // Quizzes Engine
@@ -343,6 +346,95 @@
       $("#mobileMenuBtn").setAttribute("aria-expanded", String(open));
     });
 
+    function applyTheme(name) {
+      document.documentElement.dataset.theme = name;
+      $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === name));
+    }
+    try { applyTheme(localStorage.getItem("studyTheme") || "light"); } catch { applyTheme("light"); }
+    $$("[data-mode]").forEach(b => b.onclick = () => {
+      applyTheme(b.dataset.mode);
+      $("#themes").open = false;
+      try { localStorage.setItem("studyTheme", b.dataset.mode); } catch {}
+    });
+
+    const results = $("#results"), query = $("#query");
+    function hideSearch() { results.hidden = true; }
+    function search() {
+      const words = query.value.trim().toLowerCase().split(/\s+/);
+      const entries = [];
+      function add(name, label, tags, run) {
+        const source = [name,label,tags].join(" ").toLowerCase();
+        if (words.every(word => source.includes(word))) entries.push({name,label,run});
+      }
+      for (const [key,quiz] of Object.entries(DATA.quizzes)) {
+        add(quiz.name+" quiz","Practice quizzes","programming",()=>{
+          navigateTo("quizzes");
+          if ($("#quizRunner").classList.contains("hidden")) startQuiz(key);
+          else if (key !== activeLangKey) showToast("Choose another language to switch quizzes.");
+        });
+      }
+      DATA.years.forEach(y=>y.subjects.forEach(s=>{
+        const label = y.code+" · "+({pyq:"PYQs",ebook:"E-book",syllabus:"Syllabus"})[s.type];
+        add(s.name,label,[s.type,y.title,s.summary,s.type==="pyq"?"previous year papers":"",y.id].join(" "),
+          ()=>openReaderModal(label,s.name,"<p>"+escapeHtml(s.summary)+"</p><p>"+escapeHtml(s.details)+"</p>"));
+      }));
+      getBlogs().forEach(b=>add(b.title,"Discussions · "+b.category,b.excerpt,()=>
+        openReaderModal(b.category,b.title,"<p><strong>"+escapeHtml(b.author || "Student")+"</strong></p><p>"+escapeHtml(b.fullText)+"</p>")));
+      results.replaceChildren();
+      entries.forEach(e=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.innerHTML="<small>"+escapeHtml(e.label)+"</small>"+escapeHtml(e.name);
+        button.onclick=()=>{hideSearch();e.run();};
+        results.append(button);
+      });
+      if (!entries.length) results.textContent="No matches. Try Python, Java or PYQs.";
+      results.hidden=false;
+    }
+    query.oninput=()=>query.value.trim()?search():hideSearch();
+    query.onfocus=()=>{if(query.value.trim()) search();};
+    $("#search").onsubmit=e=>{e.preventDefault();search();};
+    $("#search").onkeydown=e=>{
+      const items=[query,...$$("#results button")];
+      if(["ArrowDown","ArrowUp"].includes(e.key) && !results.hidden){
+        e.preventDefault();
+        items[(items.indexOf(e.target)+(e.key==="ArrowDown"?1:-1)+items.length)%items.length].focus();
+      }
+    };
+    $$(".popular button").forEach(b=>b.onclick=()=>{query.value=b.textContent;search();});
+    function closeMenu(){
+      $("#navLinks").classList.remove("open");
+      $("#mobileMenuBtn").setAttribute("aria-expanded","false");
+    }
+    document.addEventListener("click",e=>{
+      if(!e.target.closest("#themes")) $("#themes").open=false;
+      if(!e.target.closest("#search,.popular")) hideSearch();
+      if(!e.target.closest("nav")) closeMenu();
+    });
+    document.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){
+        hideSearch();closeMenu();$("#themes").open=false;
+        closeAuthModal();$("#readerModal").classList.add("hidden");
+      }
+    });
+    DATA.years.forEach((y,i)=>{
+      const link=document.createElement("a");
+      link.href="#syllabus";
+      link.textContent=["Second year","Third year","Final year"][i]+" · "+y.code;
+      link.onclick=e=>{
+        e.preventDefault();
+        navigateTo("syllabus");
+        document.querySelector('[data-open-year="'+y.id+'"]').click();
+      };
+      $(".years").append(link);
+    });
+    function restorePage(){
+      const key=location.hash.slice(1);
+      navigateTo($$(".view").some(v=>v.id==="view-"+key)?key:"home",false);
+    }
+    window.addEventListener("hashchange",restorePage);
+    restorePage();
+
     // Auth Modal Events
     $("#closeAuthModal").addEventListener("click", closeAuthModal);
     $("#switchAuthModeBtn").addEventListener("click", () => {
@@ -466,14 +558,14 @@
       selectedBlogCat = "all";
       $$("#blogFilterTabs .filter-tab").forEach((t) => t.classList.toggle("active", t.dataset.blogCat === "all"));
       renderBlogs();
-      showToast("Discussion blog published!");
+      showToast("Post saved in this browser.");
     });
 
     // Contact Form
     $("#contactForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      $("#contactForm").reset();
-      showToast("Thank you! Your message has been sent to Smart Study Hub.");
+      
+      showToast("This demo has no email service. Your message has not been sent.");
     });
 
     // Reader Modal close

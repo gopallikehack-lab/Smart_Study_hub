@@ -10,153 +10,82 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Header / Navbar (matches Figma Navbar component) -->
-  <header class="site-header">
-    <div class="top-bar">
-      <div class="container top-bar-inner">
-        <a href="#home" class="brand" data-nav="home">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" fill="#F59E0B" />
-            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" fill="#FBBF24" />
-          </svg>
-          <span>Smart Study Hub</span>
-        </a>
-        <div class="auth-bar" id="authBar">
-          <button type="button" class="top-link" id="openLoginBtn">Login</button>
-          <button type="button" class="top-link top-link-accent" id="openSignupBtn">Sign Up</button>
-        </div>
-      </div>
-    </div>
+<header class="site-header"><div class="container bar">
+<a href="#home" class="brand" data-nav="home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path fill="var(--bg-page)" d="M7 12q7-1 12 4v15q-5-4-12-4zm26 0q-7-1-12 4v15q5-4 12-4z"/><path d="M20 3q1 6 6 6-5 1-6 6-1-5-6-6 5 0 6-6" fill="#ffbc58"/></svg>Smart Study Hub</a>
+<nav aria-label="Main"><button class="mobile-menu-btn" id="mobileMenuBtn" aria-controls="navLinks" aria-label="Menu" aria-expanded="false">☰</button>
+<div class="nav-links" id="navLinks">
+<a href="#home" class="nav-link active" data-nav="home">Home</a>
+<a href="#syllabus" class="nav-link" data-nav="syllabus">Resources</a>
+<a href="#quizzes" class="nav-link" data-nav="quizzes">Quizzes</a>
+<a href="#discussions" class="nav-link" data-nav="discussions">Discussions</a>
+<a href="#contact" class="nav-link" data-nav="contact">Contact</a>
+</div></nav>
+<details id="themes"><summary aria-label="Choose theme" title="Choose theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c4 0-1-6 4-6h2c5 0 4-12-6-12Z"/><path stroke-width="3" d="M7 12v.1M10 8v.1M15 8v.1M18 11v.1"/></svg></summary><div><button data-mode="light">Mint</button><button data-mode="paper">Warm paper</button><button data-mode="dark">Midnight</button></div></details>
+<div id="authBar"></div></div></header>
+<main id="appMain">
+<section id="view-home" class="view active"><div class="container">
+<div class="welcome">
+<div class="copy">
+<div class="campus"><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg> VIT Pune <b>•</b> Computer Engineering</div>
+<h1>What are you<br>studying <em>today?</em></h1>
+<form id="search" role="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Search resources, quizzes and posts" placeholder="Search subjects, quizzes, papers…" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<div id="results" hidden></div></form>
+<div class="popular">Popular <button>Data Structures</button><button>Python</button><button>PYQs</button></div>
+</div>
+<svg class="art" viewBox="0 0 500 380" aria-hidden="true">
+<defs>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#173b32"/></pattern>
+<g id="book" stroke="#183d36" stroke-width="3" stroke-linejoin="round">
+<path d="M0 0 114-37 277-9v45L166 77 0 46Q-28 23 0 0Z" fill="currentColor"/>
+<path d="M0 0 166 30 277-9M166 30q-18 21 0 47" fill="none"/>
+<path d="M166 35 274-3q-8 15 0 34L166 71q-13-19 0-36Z" fill="#fff9df"/>
+<path d="m174 42 84-30m-89 44 64-23m-47 22 73-26" fill="none" stroke-width="1.4" opacity=".46"/>
+<path d="M0 22 153 49l10 26L0 45Z" fill="url(#dots)" stroke="none" opacity=".45"/>
+<path d="M12 3Q-5 22 12 48M21 5Q4 24 21 50M138 26q-17 20 0 46" stroke-width="2" fill="none"/></g>
+<path id="star" d="M0-17Q2-2 13 0 2 2 0 17-2 2-13 0-2-2 0-17Z" fill="#ffc153" stroke="#183d36" stroke-width="2"/>
+</defs>
+<circle cx="260" cy="181" r="151" fill="var(--sun)"/>
+<ellipse cx="260" cy="333" rx="205" ry="15" fill="#193a33" opacity=".17"/>
+<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M42 222C-7 92 131 80 98 129S37 75 146 48" stroke-dasharray="5 7"/>
+<path d="m115 43 43-8-22 38-3-19-18-11 43-8-25 19" fill="var(--bg-surface)" stroke-linejoin="round"/>
+<path d="M376 129q49-37 50-64m-39 72 36-14m-56-4 12-29"/>
+</g>
+<use href="#star" x="60" y="170"/><use href="#star" x="359" y="46"/><use href="#star" x="453" y="165"/>
+<g stroke="#183d36" stroke-width="3" stroke-linejoin="round">
+<path fill="#64ab83" d="M383 288Q300 190 336 164q46 3 47 124-6-119 46-130 29 19-41 131 35-94 77-79 20 34-82 78Z"/>
+<path d="m385 286 43-106m-45 104 65-58m-65 60-41-101" fill="none" stroke-width="2"/>
+<path d="M346 263h91l-13 63q-31 13-65 0Z" fill="#ff9061"/><path d="M345 257h95v17h-95z" fill="#ffb378"/>
+<path d="M356 276h72l-45 56-24-7Z" fill="url(#dots)" stroke="none"/>
+</g>
+<use href="#book" x="88" y="263" color="#368c71"/>
+<use href="#book" x="72" y="209" color="#ffa976"/>
+<use href="#book" x="93" y="157" color="#ffcf65"/>
+<g stroke="#183d36" stroke-width="3" stroke-linejoin="round">
+<path d="m290 183 27-10q-4 24 9 56l-18-5-10 16q-12-32-8-57Z" fill="#ed784d"/>
+<path d="M166 109v48q60 39 129 0v-48" fill="#28594c"/>
+<path d="M166 114v43l26 13v-42" fill="url(#dots)" stroke="none"/>
+<path d="m110 90 120-41 121 41-121 48Z" fill="#153c35"/>
+<path d="m131 90 99-34 52 18-101 34Z" fill="#326254" stroke="none"/>
+<path d="m230 90 86 9v42" fill="none" stroke="#ffbf49" stroke-width="4"/>
+<ellipse cx="230" cy="89" rx="9" ry="5" fill="#ffc553"/>
+<path d="M315 139q-11 6-11 33l25-4q-3-28-14-29Z" fill="#ffc553"/>
+<circle cx="316" cy="137" r="6" fill="#ffd664"/>
+</g></svg>
 
-    <nav class="main-nav" aria-label="Primary Navigation">
-      <div class="container main-nav-inner">
-        <div class="affiliation">
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <circle cx="18" cy="18" r="17" fill="#EFF6FF" stroke="#2563EB" stroke-width="2" />
-            <path d="M18 9L9 14l9 5 9-5-9-5z" fill="#0F274A" />
-            <path d="M12 17v6c0 2 2.7 4 6 4s6-2 6-4v-6l-6 3.3L12 17z" fill="#2563EB" />
-          </svg>
-          <span>VIT Pune &bull; Computer Engineering</span>
-        </div>
+</div>
+<h2 class="heading">Quick access</h2>
+<div class="links">
+<a data-nav="syllabus" href="#syllabus"><svg viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1zM12 6v15"/></svg><h3>Study resources</h3><p>Browse syllabi, e-books and previous years’ papers by year.</p></a>
+<a data-nav="quizzes" href="#quizzes"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><h3>Practice quizzes</h3><p>Test your Java and Python skills across three levels.</p></a>
+<a data-nav="discussions" href="#discussions"><svg viewBox="0 0 24 24"><path d="M17 12q0 2-2 2H8l-5 4V6q0-2 2-2h10q2 0 2 2zM10 17q0 1 2 1h5l4 3V10q0-2-1-2M7 9h6"/></svg><h3>Discussions</h3><p>Get study advice and placement tips from fellow students.</p></a></div>
+<h2 class="heading">Browse by year</h2><div class="links years"></div>
+</div></section>
 
-        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
-          &#9776;
-        </button>
-
-        <ul class="nav-links" id="navLinks">
-          <li><a href="#home" class="nav-link active" data-nav="home">HOME</a></li>
-          <li><a href="#discussions" class="nav-link" data-nav="discussions">DISCUSSIONS</a></li>
-          <li><a href="#syllabus" class="nav-link" data-nav="syllabus">SYLLABUS</a></li>
-          <li><a href="#quizzes" class="nav-link" data-nav="quizzes">QUIZZES</a></li>
-          <li><a href="#contact" class="nav-link" data-nav="contact">CONTACT</a></li>
-        </ul>
-      </div>
-    </nav>
-  </header>
-
-  <main id="appMain">
-    <!-- VIEW 1: HOME -->
-    <section id="view-home" class="view active">
-      <div class="hero">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <span class="pill pill-amber-dark">WELCOME TO SMART STUDY HUB &bull; VIT PUNE</span>
-            <h1>The best E-learning platform you can find!</h1>
-            <p class="hero-sub">
-              Built by students, for students. Access structured syllabi, previous year question papers (PYQs),
-              curated e-books, interactive Java &amp; Python quizzes, and senior career guidance &mdash; all in one centralized hub.
-            </p>
-            <div class="hero-actions">
-              <button type="button" class="btn btn-primary" data-scroll="whatWeOffer">Explore What We Offer</button>
-              <button type="button" class="btn btn-outline-light" data-nav="quizzes">Take a Quick Quiz</button>
-            </div>
-          </div>
-
-          <aside class="hero-summary-card" aria-label="Platform Highlights">
-            <h3>Everything in One Student Hub</h3>
-            <div class="summary-list">
-              <div class="summary-item" data-nav="syllabus">
-                <span class="check-dot" aria-hidden="true">&#10003;</span>
-                <div>
-                  <strong>SE &bull; TE &bull; BE</strong>
-                  <p>VIT Pune Syllabus, E-Books &amp; PYQs</p>
-                </div>
-              </div>
-              <div class="summary-item" data-nav="quizzes">
-                <span class="check-dot" aria-hidden="true">&#10003;</span>
-                <div>
-                  <strong>Java &amp; Python</strong>
-                  <p>3-Stage Skill Quizzes + Completion Certificate</p>
-                </div>
-              </div>
-              <div class="summary-item" data-nav="discussions">
-                <span class="check-dot" aria-hidden="true">&#10003;</span>
-                <div>
-                  <strong>Senior Blogs</strong>
-                  <p>Placement Tips, Study Habits &amp; Career Mentorship</p>
-                </div>
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      <section id="whatWeOffer" class="offer-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>WHAT WE OFFER</h2>
-            <p>Are you confused? Lost your way? Don't worry. We're there for you, always!</p>
-          </div>
-
-          <div class="offer-grid">
-            <article class="feature-card">
-              <div class="icon-pill">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
-              <h3>DISCUSSIONS</h3>
-              <p>Earn career guidance from your seniors, explore curated study blogs, and shape your academic path with confidence.</p>
-              <button type="button" class="card-cta" data-nav="discussions">Read Discussions &rarr;</button>
-            </article>
-
-            <article class="feature-card">
-              <div class="icon-pill">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M9 11l3 3L22 4" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
-              <h3>QUIZZES</h3>
-              <p>Test your limits and hone your programming skills with staged Java &amp; Python assessments to become industry-ready.</p>
-              <button type="button" class="card-cta" data-nav="quizzes">Start a Quiz &rarr;</button>
-            </article>
-
-            <article class="feature-card">
-              <div class="icon-pill">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#2563EB" stroke-width="2" stroke-linecap="round" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#2563EB" stroke-width="2" />
-                </svg>
-              </div>
-              <h3>SYLLABUS</h3>
-              <p>Learn what you're up against. Access semester-wise S.E., T.E., and B.E. syllabus outlines, e-books, and organized PYQs.</p>
-              <button type="button" class="card-cta" data-nav="syllabus">Browse Materials &rarr;</button>
-            </article>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- VIEW 2: SYLLABUS, E-BOOKS & PYQS -->
     <section id="view-syllabus" class="view">
       <div class="page-banner">
         <div class="container">
-          <h1>Know what you're up against!</h1>
-          <p>
-            Access different assets like your syllabus, E-Books &amp; Previous Year Question Papers (PYQs).
-            Use organized semester resources to crack the toughest examinations.
-          </p>
+          <h1>Study resources</h1><p>Choose your year to find syllabi, e-books and past exam papers.</p>
         </div>
       </div>
 
@@ -185,8 +114,8 @@
     <section id="view-quizzes" class="view">
       <div class="container page-content">
         <div class="section-header">
-          <h2>OUR QUIZZES</h2>
-          <p>Enlarge your knowledge by testing your limits across 3 progressive stages!</p>
+          <h2>Practice quizzes</h2>
+          <p>Choose a language and complete three stages to earn a certificate.</p>
         </div>
 
         <div id="quizSelector" class="lang-grid">
@@ -257,11 +186,11 @@
       </div>
     </section>
 
-    <!-- VIEW 4: DISCUSSIONS & BLOGS -->
+    <!-- VIEW 4: Discussions & BLOGS -->
     <section id="view-discussions" class="view">
       <div class="container page-content">
         <div class="section-header">
-          <h2>DISCUSSIONS</h2>
+          <h2>Discussions</h2>
           <p>Senior mentorship, placement guidance, and student-written study blogs.</p>
         </div>
 
@@ -272,11 +201,11 @@
             <button type="button" class="filter-tab" data-blog-cat="Career">Career</button>
             <button type="button" class="filter-tab" data-blog-cat="Campus">Campus Life</button>
           </div>
-          <button type="button" class="btn btn-primary" id="togglePostFormBtn">+ Share Senior Insight / Blog</button>
+          <button type="button" class="btn btn-primary" id="togglePostFormBtn">+ New post</button>
         </div>
 
         <form id="newPostForm" class="new-post-form hidden">
-          <h3>Publish a Student Discussion or Guidance Blog</h3>
+          <h3>Write a post</h3>
           <div class="form-row-2">
             <label>
               Title
@@ -309,7 +238,7 @@
     <section id="view-contact" class="view">
       <div class="container page-content">
         <div class="section-header">
-          <h2>CONTACT US</h2>
+          <h2>Contact us</h2>
           <p>Vishwakarma Institute of Technology (VIT), Pune &bull; Bibwewadi, Pune</p>
         </div>
 
@@ -347,7 +276,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>Smart Study Hub &bull; Free Centralized Academic Resource Hub &bull; VIT Pune</span>
+      <span>Smart Study Hub &bull; VIT Pune</span>
       <span class="footer-accent">Contact: support@study-zone.edu &bull; Built for Students</span>
     </div>
   </footer>
@@ -369,7 +298,7 @@
         <button type="button" class="auth-tab" data-auth-mode="signup">Sign Up</button>
       </div>
 
-      <form id="authForm" class="auth-form">
+      <small>Local demo only. Use sample details and a disposable password.</small><form id="authForm" class="auth-form">
         <label id="usernameField" class="hidden">
           Username
           <input type="text" id="authUsername" placeholder="e.g., AaryaWalve43" />
