@@ -15,8 +15,8 @@ if(action==='pending'){
 }else if(action==='reject'){
   console.log(db.prepare('DELETE FROM questions WHERE id=?').run(Number(id)));
 }else{
-  const files = new Set(['index.html','styles.css','learning.css','app.js','learn.js','lessons.js','data.js']);
-  const types={html:'text/html',css:'text/css',js:'text/javascript'};
+  const files = new Set(['study.webp','index.html','styles.css','learning.css','app.js','learn.js','lessons.js','data.js']);
+  const types={webp:'image/webp',html:'text/html',css:'text/css',js:'text/javascript'};
   let count=0;
   setInterval(()=>count=0,60000).unref();
   createServer(async(req,res)=>{
@@ -48,7 +48,7 @@ if(action==='pending'){
       const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
       if(!files.has(name))return send(404,false);
       const data=readFileSync(join(__dirname,name));
-      res.writeHead(200,{'Content-Type':types[name.split('.').pop()]+'; charset=utf-8','Cache-Control':'no-cache'});
+      res.writeHead(200,{'Content-Type':types[name.split('.').pop()]+(name.endsWith('.webp')?'':'; charset=utf-8'),'Cache-Control':'no-cache'});
       res.end(data);
     }catch{send(400,false)}
   }).listen(Number(process.env.PORT||8175),process.env.HOST||'0.0.0.0',()=>console.log('Study Hub ready'));
